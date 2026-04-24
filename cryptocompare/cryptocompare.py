@@ -47,17 +47,7 @@ def _query_cryptocompare(
     :api_key: optional, if you want to add an API Key
     :returns: respones, or nothing if errorCheck=True
     """
-    api_key_parameter = _set_api_key_parameter(api_key)
-    try:
-        response = requests.get(url + api_key_parameter).json()
-    except Exception as e:
-        print(f"Error getting coin information. {e}")
-        return None
-    if errorCheck and (response.get("Response") == "Error"):
-        msg = response.get("Message")
-        print(f"[ERROR] {msg}")
-        return None
-    return response
+    pass
 
 
 def _format_parameter(parameter: object) -> str:
@@ -67,11 +57,7 @@ def _format_parameter(parameter: object) -> str:
 
     :param parameter: parameter to format
     """
-    if isinstance(parameter, list):
-        return ",".join(parameter)
-
-    else:
-        return str(parameter)
+    pass
 
 
 def _format_timestamp(timestamp: Timestamp) -> int:
@@ -81,18 +67,11 @@ def _format_timestamp(timestamp: Timestamp) -> int:
 
     :param timestamp: timestamp to format
     """
-    if isinstance(timestamp, datetime.datetime) or isinstance(timestamp, datetime.date):
-        return int(time.mktime(timestamp.timetuple()))
-    return int(timestamp)
+    pass
 
 
 def _set_api_key_parameter(api_key: str = None) -> str:
-    if api_key is None:
-        api_key = os.getenv("CRYPTOCOMPARE_API_KEY")
-    if api_key is not None:
-        _API_KEY = f"&api_key={api_key}"
-        return _API_KEY
-    return ""
+    pass
 
 
 ###############################################################################
@@ -105,11 +84,7 @@ def get_coin_list(format: bool = False) -> Union[Dict, List, None]:
     :param format: format as python list (default: False)
     :returns: dict or list of available coins
     """
-    response = _query_cryptocompare(_URL_COIN_LIST, False)
-    if response:
-        response = typing.cast(Dict, response["Data"])
-        return list(response.keys()) if format else response
-    return None
+    pass
 
 
 # TODO: add option to filter json response according to a list of fields
@@ -126,19 +101,7 @@ def get_price(
     :param full: full response or just the price (default: False)
     :returns: dict of coin and currency price pairs
     """
-    if full:
-        return _query_cryptocompare(
-            _URL_PRICE_MULTI_FULL.format(
-                _format_parameter(coin), _format_parameter(currency)
-            )
-        )
-    if isinstance(coin, list):
-        return _query_cryptocompare(
-            _URL_PRICE_MULTI.format(
-                _format_parameter(coin), _format_parameter(currency)
-            )
-        )
-    return _query_cryptocompare(_URL_PRICE.format(coin, _format_parameter(currency)))
+    pass
 
 
 def get_historical_price(
@@ -156,14 +119,7 @@ def get_historical_price(
     :param exchange: the exchange to use
     :returns: dict of coin and currency price pairs
     """
-    return _query_cryptocompare(
-        _URL_HIST_PRICE.format(
-            coin,
-            _format_parameter(currency),
-            _format_timestamp(timestamp),
-            _format_parameter(exchange),
-        )
-    )
+    pass
 
 
 def get_historical_price_day(
@@ -183,14 +139,7 @@ def get_historical_price_day(
     :param toTs: return data before this timestamp. (Unix epoch time or datetime object)
     :returns: dict of coin and currency price pairs
     """
-    response = _query_cryptocompare(
-        _URL_HIST_PRICE_DAY.format(
-            coin, _format_parameter(currency), limit, exchange, _format_timestamp(toTs)
-        )
-    )
-    if response:
-        return response["Data"]["Data"]
-    return None
+    pass
 
 
 def get_historical_price_day_from(
@@ -212,30 +161,7 @@ def get_historical_price_day_from(
     :param delay: time delay for API rate limit (default: 300 calls / 1 minute)
     :returns: dict of coin and currency price pairs
     """
-    allHist: List[Dict] = []
-    toTs_i = _format_timestamp(toTs)
-    fromTs_i = _format_timestamp(fromTs)
-
-    while fromTs_i <= toTs_i:
-        p = get_historical_price_day(
-            coin, _format_parameter(currency), _MAX_LIMIT_HISTO_API, exchange, toTs_i
-        )
-        if p is None:
-            return None
-
-        validHist = [
-            elem
-            for elem in p
-            if elem["time"] >= fromTs_i and elem["open"] != 0 and elem["close"] != 0
-        ]
-        allHist = validHist + allHist
-
-        if len(validHist) < len(p):
-            break
-        toTs_i = (min(p, key=lambda x: x["time"]))["time"] - 1
-        time.sleep(delay)
-
-    return allHist
+    pass
 
 
 def get_historical_price_day_all(
@@ -249,15 +175,7 @@ def get_historical_price_day_all(
     :param exchange: exchange to use (default: 'CCCAGG')
     :returns: dict of coin and currency price pairs
     """
-    response = _query_cryptocompare(
-        _URL_HIST_PRICE_DAY.format(
-            coin, _format_parameter(currency), 1, exchange, time.time()
-        )
-        + "&allData=true"
-    )
-    if response:
-        return response["Data"]["Data"]
-    return None
+    pass
 
 
 def get_historical_price_hour(
@@ -278,14 +196,7 @@ def get_historical_price_hour(
     :param toTs: return data before this timestamp. (Unix epoch time or datetime object)
     :returns: dict of coin and currency price pairs
     """
-    response = _query_cryptocompare(
-        _URL_HIST_PRICE_HOUR.format(
-            coin, _format_parameter(currency), limit, exchange, _format_timestamp(toTs)
-        )
-    )
-    if response:
-        return response["Data"]["Data"]
-    return None
+    pass
 
 
 def get_historical_price_hour_from(
@@ -307,30 +218,7 @@ def get_historical_price_hour_from(
     :param delay: time delay for API rate limit (default: 300 calls / 1 minute)
     :returns: dict of coin and currency price pairs
     """
-    allHist: List[Dict] = []
-    toTs_i = _format_timestamp(toTs)
-    fromTs_i = _format_timestamp(fromTs)
-
-    while fromTs_i <= toTs_i:
-        p = get_historical_price_hour(
-            coin, _format_parameter(currency), _MAX_LIMIT_HISTO_API, exchange, toTs_i
-        )
-        if p is None:
-            return None
-
-        validHist = [
-            elem
-            for elem in p
-            if elem["time"] >= fromTs_i and elem["open"] != 0 and elem["close"] != 0
-        ]
-        allHist = validHist + allHist
-
-        if len(validHist) < len(p):
-            break
-        toTs_i = (min(p, key=lambda x: x["time"]))["time"] - 1
-        time.sleep(delay)
-
-    return allHist
+    pass
 
 
 def get_historical_price_minute(
@@ -350,14 +238,7 @@ def get_historical_price_minute(
     :param toTs: return data before this timestamp. (Unix epoch time or datetime object)
     :returns: dict of coin and currency price pairs
     """
-    response = _query_cryptocompare(
-        _URL_HIST_PRICE_MINUTE.format(
-            coin, _format_parameter(currency), limit, exchange, _format_timestamp(toTs)
-        )
-    )
-    if response:
-        return response["Data"]["Data"]
-    return None
+    pass
 
 
 def get_avg(
@@ -371,12 +252,7 @@ def get_avg(
     :param exchange: exchange to use (default: 'CCCAGG')
     :returns: dict of coin and currency price pairs
     """
-    response = _query_cryptocompare(
-        _URL_AVG.format(coin, currency, _format_parameter(exchange))
-    )
-    if response:
-        return response["RAW"]
-    return None
+    pass
 
 
 def get_exchanges() -> Optional[Dict]:
@@ -385,10 +261,7 @@ def get_exchanges() -> Optional[Dict]:
 
     :returns: list of available exchanges
     """
-    response = _query_cryptocompare(_URL_EXCHANGES)
-    if response:
-        return response["Data"]
-    return None
+    pass
 
 
 def get_pairs(exchange: str = None) -> Optional[Dict]:
@@ -399,11 +272,4 @@ def get_pairs(exchange: str = None) -> Optional[Dict]:
     :param exchange: exchange to use (default: None)
     :returns: list of available exchanges
     """
-    if exchange is None:
-        response = _query_cryptocompare(_URL_PAIRS.split("?")[0])
-
-    else:
-        response = _query_cryptocompare(_URL_PAIRS.format(exchange))
-    if response:
-        return response["Data"]
-    return None
+    pass
